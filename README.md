@@ -18,3 +18,12 @@ Sistema de **inscrição individual para grupos** (academias, empresas, escolas,
 ## Status
 
 Projeto em fase inicial (MVP). O sistema ainda não foi construído.
+
+## Menu de atividades (primeira peça)
+
+Página em `docs/` onde a pessoa vê as atividades do parque, escolhe o seu mix e vê o total. Ainda sem login e sem pagamento.
+
+- **Para ver:** abra `docs/index.html` no navegador (ou publique a pasta `docs/` no GitHub Pages).
+- **Para editar atividades, preços e fotos:** mude só o arquivo `docs/atividades.js`. Cada item tem nome, resumo, duração, dias, preço e foto.
+- Itens com ⚠ têm informação que ainda precisa ser confirmada com o parque.
+- Dados levantados em www.raft.com.br em 05/12/2026. As fotos são carregadas do site do parque.

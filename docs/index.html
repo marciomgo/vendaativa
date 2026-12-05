@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monte seu dia de aventura · Venda Ativa</title>
+  <meta name="description" content="Escolha as atividades do parque e veja o total da sua inscrição.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <p class="selo">Inscrição de grupo</p>
+      <h1>Monte o seu dia de aventura</h1>
+      <p class="sub">Escolha as atividades que você quer fazer no <strong id="nome-parque"></strong>. Cada pessoa do grupo monta o seu mix e paga só a sua parte.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="catalogo">
+      <nav class="abas" aria-label="Categorias">
+        <a href="#pacote">Pacotes</a>
+        <a href="#aventura">Aventuras</a>
+        <a href="#alimentacao">Alimentação</a>
+      </nav>
+
+      <section id="pacote" class="secao">
+        <h2>Pacotes <span class="dica">economize escolhendo um pacote</span></h2>
+        <div class="grade" data-categoria="pacote"></div>
+      </section>
+
+      <section id="aventura" class="secao">
+        <h2>Aventuras avulsas</h2>
+        <div class="grade" data-categoria="aventura"></div>
+      </section>
+
+      <section id="alimentacao" class="secao">
+        <h2>Alimentação</h2>
+        <div class="grade" data-categoria="alimentacao"></div>
+      </section>
+
+      <p class="rodape-info">
+        Valores por pessoa (adulto), conforme o site do parque. Preços infantis e regras aparecem em cada cartão.
+        Itens com <span class="aviso-mini">⚠</span> têm informação ainda a confirmar com o parque.
+      </p>
+    </div>
+
+    <aside class="resumo" id="resumo" aria-live="polite">
+      <button class="resumo-barra" id="resumo-barra" type="button" aria-expanded="false">
+        <span><strong id="barra-qtd">0 itens</strong> escolhidos</span>
+        <span class="barra-total" id="barra-total">R$ 0,00</span>
+      </button>
+      <div class="resumo-corpo">
+        <h2>Seu mix</h2>
+        <ul class="resumo-lista" id="resumo-lista"></ul>
+        <div class="resumo-total">
+          <span>Total</span>
+          <strong id="total">R$ 0,00</strong>
+        </div>
+        <p class="resumo-nota" id="resumo-nota"></p>
+        <button class="btn-continuar" type="button" disabled title="Em breve">Continuar para inscrição</button>
+        <p class="em-breve">Em breve: dados da pessoa e pagamento.</p>
+        <button class="btn-limpar" id="limpar" type="button">Limpar escolhas</button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="atividades.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
