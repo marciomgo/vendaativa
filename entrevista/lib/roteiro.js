@@ -9,7 +9,6 @@ export const MODELO = "claude-haiku-5-5";
 
 // Limites para não gastar demais (mude à vontade).
 export const LIMITES = {
-  conversasPorDia: 40,      // total de conversas novas por dia, somando todo mundo
   conversasPorPessoaDia: 3, // conversas novas por dia vindas do mesmo aparelho/internet
   respostasPorConversa: 30, // depois disso a conversa é encerrada
   letrasPorResposta: 2000,  // tamanho máximo de cada resposta da pessoa

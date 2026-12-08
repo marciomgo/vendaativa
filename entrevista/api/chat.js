@@ -28,9 +28,6 @@ export default async function handler(req, res) {
       if ((await contar(`limite:ip:${hoje()}:${ip}`, DIA)) > LIMITES.conversasPorPessoaDia) {
         return res.status(429).json({ erro: "Você já começou várias conversas hoje. Obrigada! Tente de novo amanhã." });
       }
-      if ((await contar(`limite:dia:${hoje()}`, DIA)) > LIMITES.conversasPorDia) {
-        return res.status(429).json({ erro: "Hoje já conversamos com muita gente! Tente de novo amanhã, por favor." });
-      }
       const nome = String(body.nome || "").trim().slice(0, 60);
       const origem = String(body.origem || "").trim().slice(0, 60);
       ent = { id: randomUUID(), nome, origem, criado: Date.now(), fim: false, resumo: "", messages: [] };

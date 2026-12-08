@@ -21,7 +21,6 @@ Página de chat em que o Claude entrevista pais e mães seguindo o roteiro do Di
 ## Limites de gasto
 
 Em `lib/roteiro.js`, no bloco `LIMITES`:
-- no máximo 40 conversas novas por dia no total;
 - no máximo 3 conversas novas por dia do mesmo aparelho/internet;
 - cada conversa termina sozinha depois de 30 respostas (a IA encerra antes disso quando o roteiro acaba);
 - cada resposta da pessoa tem até 2.000 letras, e cada resposta da IA é curta.
