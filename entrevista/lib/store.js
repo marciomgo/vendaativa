@@ -37,3 +37,17 @@ export async function listar() {
   const vals = await redis(["MGET", ...ids.map((i) => `entrevista:${i}`)]);
   return vals.filter(Boolean).map((v) => JSON.parse(v));
 }
+
+// Contador que zera sozinho (ex.: conversas por dia). Devolve o novo valor.
+const contadores = new Map();
+export async function contar(chave, segundos) {
+  if (!bancoConfigurado) {
+    const agora = Date.now(), c = contadores.get(chave);
+    const v = c && c.expira > agora ? c.v + 1 : 1;
+    contadores.set(chave, { v, expira: c && c.expira > agora ? c.expira : agora + segundos * 1000 });
+    return v;
+  }
+  const v = await redis(["INCR", chave]);
+  if (v === 1) await redis(["EXPIRE", chave, String(segundos)]);
+  return v;
+}

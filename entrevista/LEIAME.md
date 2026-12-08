@@ -18,6 +18,16 @@ Página de chat em que o Claude entrevista pais e mães seguindo o roteiro do Di
 3. **Banco para guardar as conversas.** No projeto da Vercel, abra a aba *Storage* → *Create Database* → **Upstash (Redis)** → plano grátis → *Connect* ao projeto. Depois vá em *Deployments* e clique em *Redeploy* para ele passar a usar o banco.
 4. Abra o link, faça uma entrevista de teste e confira no `/painel`.
 
+## Limites de gasto
+
+Em `lib/roteiro.js`, no bloco `LIMITES`:
+- no máximo 40 conversas novas por dia no total;
+- no máximo 3 conversas novas por dia do mesmo aparelho/internet;
+- cada conversa termina sozinha depois de 30 respostas (a IA encerra antes disso quando o roteiro acaba);
+- cada resposta da pessoa tem até 2.000 letras, e cada resposta da IA é curta.
+
+Além disso, coloque um teto mensal na Anthropic: em console.anthropic.com, *Settings → Limits*, defina um limite de gasto (ex.: US$ 10). Se chegar nele, a API para e não cobra mais nada.
+
 ## Mudar o roteiro
 
 Tudo fica em `lib/roteiro.js`: as perguntas, o tom, o texto que descreve o jogo e o formato do resumo.

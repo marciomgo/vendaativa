@@ -16,7 +16,7 @@ function textoDe(content) {
 export function transcricao(ent) {
   return ent.messages
     .filter((m, i) => !(i === 0 && m.role === "user"))
-    .map((m) => ({ quem: m.role === "assistant" ? "ia" : "pessoa", texto: limpar(textoDe(m.content)) }))
+    .map((m) => ({ quem: m.role === "assistant" ? "ia" : "pessoa", texto: limpar(textoDe(m.content).replace(/\n\n\[aviso do sistema:[\s\S]*$/, "")) }))
     .filter((m) => m.texto);
 }
 
@@ -32,7 +32,7 @@ export async function responder(messages) {
   }
   const r = await api().messages.create({
     model: MODELO,
-    max_tokens: 4000,
+    max_tokens: 1500,
     output_config: { effort: "low" },
     cache_control: { type: "ephemeral" },
     system: SISTEMA,

@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { salvar, carregar } from "../lib/store.js";
+import { salvar, carregar, contar } from "../lib/store.js";
+import { LIMITES } from "../lib/roteiro.js";
 import { responder, resumir, transcricao, INICIO } from "../lib/conversa.js";
 
-const MAX_TEXTO = 3000;
-const MAX_MENSAGENS = 90;
+const MAX_TEXTO = LIMITES.letrasPorResposta;
+const MAX_MENSAGENS = 1 + LIMITES.respostasPorConversa * 2; // abertura + pares pergunta/resposta
+const DIA = 24 * 60 * 60;
+const hoje = () => new Date().toISOString().slice(0, 10);
 
 // GET  /api/chat?id=...           -> retoma uma conversa (se a pessoa recarregar a página)
 // POST /api/chat {nome}           -> começa uma conversa nova
@@ -21,6 +24,13 @@ export default async function handler(req, res) {
     let ent;
 
     if (!body.id) {
+      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+      if ((await contar(`limite:ip:${hoje()}:${ip}`, DIA)) > LIMITES.conversasPorPessoaDia) {
+        return res.status(429).json({ erro: "Você já começou várias conversas hoje. Obrigada! Tente de novo amanhã." });
+      }
+      if ((await contar(`limite:dia:${hoje()}`, DIA)) > LIMITES.conversasPorDia) {
+        return res.status(429).json({ erro: "Hoje já conversamos com muita gente! Tente de novo amanhã, por favor." });
+      }
       const nome = String(body.nome || "").trim().slice(0, 60);
       const origem = String(body.origem || "").trim().slice(0, 60);
       ent = { id: randomUUID(), nome, origem, criado: Date.now(), fim: false, resumo: "", messages: [] };
@@ -36,7 +46,8 @@ export default async function handler(req, res) {
         await salvar(ent);
         return res.json({ resposta: "Chegamos ao limite desta conversa. Muito obrigada!", fim: true });
       }
-      ent.messages.push({ role: "user", content: texto });
+      const ultima = ent.messages.length + 2 >= MAX_MENSAGENS;
+      ent.messages.push({ role: "user", content: ultima ? `${texto}\n\n[aviso do sistema: esta é a última resposta permitida; agradeça, encerre agora e termine com [FIM]]` : texto });
     }
 
     const r = await responder(ent.messages);

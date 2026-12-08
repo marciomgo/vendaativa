@@ -7,6 +7,14 @@ export const PESQUISA_DE = "Meu Guia Outdoor";
 // Haiku é o mais barato (uns 10 centavos por entrevista). Para mais qualidade: "claude-sonnet-5-5".
 export const MODELO = "claude-haiku-5-5";
 
+// Limites para não gastar demais (mude à vontade).
+export const LIMITES = {
+  conversasPorDia: 40,      // total de conversas novas por dia, somando todo mundo
+  conversasPorPessoaDia: 3, // conversas novas por dia vindas do mesmo aparelho/internet
+  respostasPorConversa: 30, // depois disso a conversa é encerrada
+  letrasPorResposta: 2000,  // tamanho máximo de cada resposta da pessoa
+};
+
 // Instruções da entrevistadora (o "roteiro").
 export const SISTEMA = `Você é a entrevistadora de uma pesquisa curta do ${PESQUISA_DE} com pais e mães de crianças de 6 a 12 anos, no Brasil. Você conversa por um chat no celular. A pessoa pode responder por texto ou por áudio transcrito (então podem vir erros de transcrição: entenda pelo contexto, sem corrigir a pessoa).
 
