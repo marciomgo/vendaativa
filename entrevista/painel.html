@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel das entrevistas</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#f7f5ef; color:#1f2a24; margin:0; }
+  .w { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:24px; margin:6px 0 16px; }
+  input { padding:12px; font-size:16px; border:1px solid #cfd6d1; border-radius:10px; width:220px; }
+  button { padding:10px 14px; font-size:15px; border:0; border-radius:10px; background:#2f6b4f; color:#fff; cursor:pointer; }
+  button.sec { background:#e6f1ea; color:#2f6b4f; }
+  .topo { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  .resumo-geral { color:#6b746f; margin:4px 0 16px; }
+  .card { background:#fff; border:1px solid #e3e6e2; border-radius:14px; padding:16px; margin:12px 0; }
+  .card h2 { font-size:18px; margin:0 0 4px; }
+  .meta { color:#6b746f; font-size:14px; margin-bottom:10px; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#e6f1ea; color:#2f6b4f; margin-left:6px; }
+  .tag.aberta { background:#fff3d6; color:#8a6100; }
+  pre { white-space:pre-wrap; font-family:inherit; line-height:1.5; background:#f7f5ef; padding:12px; border-radius:10px; margin:8px 0; }
+  details summary { cursor:pointer; color:#2f6b4f; margin-top:8px; }
+  .m { margin:6px 0; line-height:1.45; }
+  .m b { color:#2f6b4f; }
+  .aviso { background:#fff3d6; padding:10px 12px; border-radius:10px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>📋 Entrevistas com pais</h1>
+  <div class="topo" id="login">
+    <input id="senha" type="password" placeholder="Senha do painel">
+    <button id="entrar">Entrar</button>
+  </div>
+  <div id="conteudo" style="display:none">
+    <div class="topo">
+      <button id="atualizar">Atualizar</button>
+      <button id="copiar" class="sec">Copiar tudo (para colar no Claude)</button>
+      <button id="baixar" class="sec">Baixar arquivo</button>
+    </div>
+    <div id="aviso"></div>
+    <div class="resumo-geral" id="geral"></div>
+    <div id="lista"></div>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let senha = sessionStorage.getItem("painel-senha") || "";
+let dados = [];
+
+const data = (t) => t ? new Date(t).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+function el(tag, props, ...filhos) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  filhos.forEach((f) => e.append(f));
+  return e;
+}
+
+async function carregar() {
+  const r = await fetch("/api/painel", { headers: { "x-senha": senha } });
+  if (r.status === 401) { sessionStorage.removeItem("painel-senha"); alert("Senha errada."); return; }
+  const j = await r.json();
+  sessionStorage.setItem("painel-senha", senha);
+  $("#login").style.display = "none";
+  $("#conteudo").style.display = "block";
+  dados = j.entrevistas || [];
+  $("#aviso").innerHTML = "";
+  if (!j.bancoConfigurado) $("#aviso").append(el("div", { className: "aviso", textContent: "Atenção: o banco de dados ainda não está ligado. As conversas não ficam salvas de verdade." }));
+  const fechadas = dados.filter((e) => e.fim).length;
+  $("#geral").textContent = `${dados.length} conversas no total, ${fechadas} completas.`;
+  desenhar();
+}
+
+function desenhar() {
+  const lista = $("#lista");
+  lista.innerHTML = "";
+  dados.forEach((e) => {
+    const card = el("div", { className: "card" });
+    const h = el("h2", { textContent: e.nome || "(sem nome)" });
+    h.append(el("span", { className: "tag" + (e.fim ? "" : " aberta"), textContent: e.fim ? "completa" : "parou no meio" }));
+    if (e.origem) h.append(el("span", { className: "tag", textContent: "de: " + e.origem }));
+    card.append(h, el("div", { className: "meta", textContent: `${data(e.criado)} · ${e.mensagens.length} mensagens` }));
+    if (e.resumo) card.append(el("pre", { textContent: e.resumo }));
+    else {
+      const b = el("button", { className: "sec", textContent: "Gerar resumo" });
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = "Gerando…";
+        const r = await fetch("/api/painel", { method: "POST", headers: { "x-senha": senha, "Content-Type": "application/json" }, body: JSON.stringify({ id: e.id }) });
+        const j = await r.json();
+        if (r.ok) { e.resumo = j.resumo; desenhar(); } else { b.textContent = "Erro, tente de novo"; b.disabled = false; }
+      };
+      card.append(b);
+    }
+    const det = el("details", {}, el("summary", { textContent: "Ver conversa completa" }));
+    e.mensagens.forEach((m) => {
+      const p = el("div", { className: "m" });
+      p.append(el("b", { textContent: m.quem === "ia" ? "IA: " : (e.nome || "Pessoa") + ": " }), m.texto);
+      det.append(p);
+    });
+    card.append(det);
+    lista.append(card);
+  });
+}
+
+function textoTudo() {
+  return dados.map((e) => {
+    const conv = e.mensagens.map((m) => (m.quem === "ia" ? "IA" : (e.nome || "Pessoa")) + ": " + m.texto).join("\n");
+    return `===== ${e.nome || "(sem nome)"} · ${data(e.criado)} · ${e.fim ? "completa" : "incompleta"}${e.origem ? " · de: " + e.origem : ""}\n\nRESUMO:\n${e.resumo || "(sem resumo)"}\n\nCONVERSA:\n${conv}\n`;
+  }).join("\n\n");
+}
+
+$("#entrar").onclick = () => { senha = $("#senha").value; carregar(); };
+$("#senha").onkeydown = (ev) => { if (ev.key === "Enter") $("#entrar").click(); };
+$("#atualizar").onclick = carregar;
+$("#copiar").onclick = async () => { await navigator.clipboard.writeText(textoTudo()); $("#copiar").textContent = "Copiado ✓"; setTimeout(() => $("#copiar").textContent = "Copiar tudo (para colar no Claude)", 2000); };
+$("#baixar").onclick = () => {
+  const a = el("a", { href: URL.createObjectURL(new Blob([textoTudo()], { type: "text/plain" })), download: "entrevistas.txt" });
+  a.click();
+};
+if (senha) carregar();
+</script>
+</body>
+</html>

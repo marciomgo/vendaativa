@@ -1,0 +1,8 @@
+{
+  "name": "entrevista-pais",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node dev-server.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.18.0" },
+  "engines": { "node": ">=20" }
+}
