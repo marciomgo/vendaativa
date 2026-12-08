@@ -108,10 +108,14 @@ function desenhar() {
   });
 }
 
-const ROTULOS = { gostou: "Gostou", dificuldade: "Dificuldade", problemas: "O que atrapalhou", denovo: "Quer jogar de novo", comentario: "Comentário" };
+const ROTULOS = { gostou: "Gostou", dificuldade: "Dificuldade", problemas: "O que atrapalhou", jogariaDeNovo: "Quer jogar de novo", comentario: "Comentário" };
+const VALORES = { gostou: { 1: "Não", 2: "Mais ou menos", 3: "Sim!" }, dificuldade: { 1: "Fácil", 2: "Médio", 3: "Difícil" }, jogariaDeNovo: { true: "Sim", false: "Não" } };
 function textoTeste(t) {
   const linhas = [`TESTE DO JOGO · ${data(t.quando)} · ${t.resultado || "?"}` + (t.duracaoS ? ` · ${Math.round(t.duracaoS / 60)} min` : "")];
-  if (t.respostas) for (const [k, v] of Object.entries(t.respostas)) linhas.push(`${ROTULOS[k] || k}: ${Array.isArray(v) ? v.join(", ") : v}`);
+  if (t.respostas) for (const [k, v] of Object.entries(t.respostas)) {
+    if (v == null || v === "") continue;
+    linhas.push(`${ROTULOS[k] || k}: ${Array.isArray(v) ? v.join(", ") : (VALORES[k] && VALORES[k][v]) || v}`);
+  }
   else linhas.push("(ainda sem respostas da pesquisa do jogo)");
   return linhas.join("\n");
 }

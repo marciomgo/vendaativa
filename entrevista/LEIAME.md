@@ -52,4 +52,4 @@ MODO_TESTE=1 PAINEL_SENHA=teste node dev-server.mjs
 ## Ligação com o teste do jogo
 
 Cada entrevista ganha um código de 6 letras. Quando a pessoa topa testar, a IA manda o link `https://jogo.meuguiaoutdoor.com.br/?t=CODIGO`. O jogo envia o resultado e a pesquisa pós-jogo para `/api/teste`, e o painel mostra tudo na mesma ficha ("🎮 jogou").
-Para isso o jogo precisa guardar o código do link e mandar a pesquisa também para cá (mudança no repositório do jogo).
+O jogo já está preparado para isso (PR no repositório `sitemeuguiaoutdoor`) e manda os dados para `https://entrevista.meuguiaoutdoor.com.br/api/teste`. Por isso, **coloque esta página nesse endereço**: na Vercel, em *Settings → Domains*, adicione `entrevista.meuguiaoutdoor.com.br`, e no Wix (*Domínios → Gerenciar registros DNS*) crie o registro CNAME que a Vercel mostrar.
