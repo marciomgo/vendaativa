@@ -30,11 +30,9 @@ export async function responder(messages) {
     const texto = fim ? "Muito obrigada pela conversa! Ajudou demais.\n[FIM]" : `Pergunta de teste número ${n}. Me conta mais?`;
     return { texto: limpar(texto), fim, content: [{ type: "text", text: texto }] };
   }
-  const r = await api().beta.messages.create({
+  const r = await api().messages.create({
     model: MODELO,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     output_config: { effort: "low" },
     cache_control: { type: "ephemeral" },
     system: SISTEMA,
@@ -52,11 +50,9 @@ export async function resumir(ent) {
     .map((m) => `${m.quem === "ia" ? "ENTREVISTADORA" : "PESSOA"}: ${m.texto}`)
     .join("\n\n");
   if (MOCK) return "PERFIL: teste\nNOTA DE DOR (1 a 5): 3 (teste)";
-  const r = await api().beta.messages.create({
+  const r = await api().messages.create({
     model: MODELO,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     output_config: { effort: "low" },
     system: RESUMO,
     messages: [{ role: "user", content: `Nome informado: ${ent.nome || "não informado"}\n\nENTREVISTA:\n\n${conversa}` }],

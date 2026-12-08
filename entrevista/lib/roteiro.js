@@ -4,7 +4,8 @@
 export const PESQUISA_DE = "Meu Guia Outdoor";
 
 // Modelo do Claude usado na conversa e no resumo.
-export const MODELO = "claude-opus-5-5";
+// Haiku é o mais barato (uns 10 centavos por entrevista). Para mais qualidade: "claude-sonnet-5-5".
+export const MODELO = "claude-haiku-5-5";
 
 // Instruções da entrevistadora (o "roteiro").
 export const SISTEMA = `Você é a entrevistadora de uma pesquisa curta do ${PESQUISA_DE} com pais e mães de crianças de 6 a 12 anos, no Brasil. Você conversa por um chat no celular. A pessoa pode responder por texto ou por áudio transcrito (então podem vir erros de transcrição: entenda pelo contexto, sem corrigir a pessoa).
