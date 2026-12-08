@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     return res.json({
       bancoConfigurado,
       entrevistas: todas.map((e) => ({
-        id: e.id, nome: e.nome, origem: e.origem, criado: e.criado, atualizado: e.atualizado,
+        id: e.id, codigo: e.codigo, convidado: !!e.convidado, testes: e.testes || [], nome: e.nome, origem: e.origem, criado: e.criado, atualizado: e.atualizado,
         fim: e.fim, resumo: e.resumo, mensagens: transcricao(e),
       })),
     });

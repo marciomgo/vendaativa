@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { MODELO, SISTEMA, RESUMO } from "./roteiro.js";
+import { MODELO, SISTEMA, RESUMO, JOGO_URL } from "./roteiro.js";
 
 const MOCK = process.env.MODO_TESTE === "1"; // respostas falsas, sem gastar nada
 let client;
@@ -16,18 +16,22 @@ function textoDe(content) {
 export function transcricao(ent) {
   return ent.messages
     .filter((m, i) => !(i === 0 && m.role === "user"))
-    .map((m) => ({ quem: m.role === "assistant" ? "ia" : "pessoa", texto: limpar(textoDe(m.content).replace(/\n\n\[aviso do sistema:[\s\S]*$/, "")) }))
+    .map((m) => ({ quem: m.role === "assistant" ? "ia" : "pessoa", texto: comConvite(limpar(textoDe(m.content).replace(/\n\n\[aviso do sistema:[\s\S]*$/, "")), ent.codigo) }))
     .filter((m) => m.texto);
 }
 
 const limpar = (t) => t.replace(/\[FIM\]/g, "").trim();
+
+export const linkDoTeste = (codigo) => `${JOGO_URL}?t=${codigo}`;
+// Troca a marca [CONVITE] pelo link pessoal do teste.
+export const comConvite = (t, codigo) => t.replace(/\[CONVITE\]/g, codigo ? linkDoTeste(codigo) : "");
 
 // Manda a conversa ao Claude e devolve {texto, fim, content}
 export async function responder(messages) {
   if (MOCK) {
     const n = messages.filter((m) => m.role === "user").length;
     const fim = n >= 4;
-    const texto = fim ? "Muito obrigada pela conversa! Ajudou demais.\n[FIM]" : `Pergunta de teste número ${n}. Me conta mais?`;
+    const texto = fim ? "Muito obrigada pela conversa! Ajudou demais.\n[FIM]" : n === 3 ? "Aqui está o seu link do teste:\n[CONVITE]\nAbra no parque." : `Pergunta de teste número ${n}. Me conta mais?`;
     return { texto: limpar(texto), fim, content: [{ type: "text", text: texto }] };
   }
   const r = await api().messages.create({

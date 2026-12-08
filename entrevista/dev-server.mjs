@@ -4,8 +4,9 @@ import http from "node:http";
 import fs from "node:fs";
 import chat from "./api/chat.js";
 import painel from "./api/painel.js";
+import teste from "./api/teste.js";
 
-const rotas = { "/api/chat": chat, "/api/painel": painel };
+const rotas = { "/api/chat": chat, "/api/painel": painel, "/api/teste": teste };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   res.status = (c) => { res.statusCode = c; return res; };
@@ -13,7 +14,7 @@ http.createServer(async (req, res) => {
   if (rotas[url.pathname]) {
     let corpo = "";
     for await (const c of req) corpo += c;
-    req.body = corpo ? JSON.parse(corpo) : {};
+    try { req.body = corpo ? JSON.parse(corpo) : {}; } catch { req.body = corpo; }
     req.query = Object.fromEntries(url.searchParams);
     return rotas[url.pathname](req, res);
   }

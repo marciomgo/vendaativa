@@ -48,3 +48,8 @@ npm install
 MODO_TESTE=1 PAINEL_SENHA=teste node dev-server.mjs
 ```
 `MODO_TESTE=1` usa respostas falsas e não gasta nada. Sem ele, use `ANTHROPIC_API_KEY=...` para conversar com o Claude de verdade.
+
+## Ligação com o teste do jogo
+
+Cada entrevista ganha um código de 6 letras. Quando a pessoa topa testar, a IA manda o link `https://jogo.meuguiaoutdoor.com.br/?t=CODIGO`. O jogo envia o resultado e a pesquisa pós-jogo para `/api/teste`, e o painel mostra tudo na mesma ficha ("🎮 jogou").
+Para isso o jogo precisa guardar o código do link e mandar a pesquisa também para cá (mudança no repositório do jogo).

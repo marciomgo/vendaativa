@@ -1,7 +1,11 @@
-import { randomUUID } from "node:crypto";
-import { salvar, carregar, contar } from "../lib/store.js";
+import { randomUUID, randomBytes } from "node:crypto";
+import { salvar, carregar, contar, ligarCodigo } from "../lib/store.js";
 import { LIMITES } from "../lib/roteiro.js";
-import { responder, resumir, transcricao, INICIO } from "../lib/conversa.js";
+import { responder, resumir, transcricao, comConvite, INICIO } from "../lib/conversa.js";
+
+// Código de 6 letras/números fácil de ler (sem 0/O, 1/I).
+const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const novoCodigo = () => Array.from(randomBytes(6), (b) => LETRAS[b % LETRAS.length]).join("");
 
 const MAX_TEXTO = LIMITES.letrasPorResposta;
 const MAX_MENSAGENS = 1 + LIMITES.respostasPorConversa * 2; // abertura + pares pergunta/resposta
@@ -30,7 +34,8 @@ export default async function handler(req, res) {
       }
       const nome = String(body.nome || "").trim().slice(0, 60);
       const origem = String(body.origem || "").trim().slice(0, 60);
-      ent = { id: randomUUID(), nome, origem, criado: Date.now(), fim: false, resumo: "", messages: [] };
+      ent = { id: randomUUID(), codigo: novoCodigo(), nome, origem, criado: Date.now(), fim: false, resumo: "", testes: [], messages: [] };
+      await ligarCodigo(ent.codigo, ent.id);
       ent.messages.push({ role: "user", content: `${INICIO} Primeiro nome da pessoa: ${nome || "não informado"}.` });
     } else {
       ent = await carregar(String(body.id));
@@ -54,6 +59,8 @@ export default async function handler(req, res) {
       return res.json({ id: ent.id, resposta: r.texto, fim: false });
     }
     ent.messages.push({ role: "assistant", content: r.content });
+    if (r.texto.includes("[CONVITE]")) ent.convidado = true;
+    r.texto = comConvite(r.texto, ent.codigo);
     ent.atualizado = Date.now();
     if (r.fim) {
       ent.fim = true;

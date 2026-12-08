@@ -51,3 +51,14 @@ export async function contar(chave, segundos) {
   if (v === 1) await redis(["EXPIRE", chave, String(segundos)]);
   return v;
 }
+
+// Código curto do teste do jogo -> id da entrevista
+const codigos = new Map();
+export async function ligarCodigo(codigo, id) {
+  if (!bancoConfigurado) { codigos.set(codigo, id); return; }
+  await redis(["SET", `codigo:${codigo}`, id]);
+}
+export async function idDoCodigo(codigo) {
+  if (!bancoConfigurado) return codigos.get(codigo) || null;
+  return await redis(["GET", `codigo:${codigo}`]);
+}

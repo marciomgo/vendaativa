@@ -39,6 +39,7 @@
   #enviar:disabled { opacity:.4; }
   @keyframes pulsa { 50% { transform:scale(1.08); } }
   #dica { display:none; text-align:center; font-size:13px; color:var(--cinza); padding:4px 12px 0; background:#fff; }
+  .link-jogo { display:block; margin:8px 0; padding:12px 14px; background:var(--verde); color:#fff; text-align:center; border-radius:12px; text-decoration:none; font-weight:600; }
   .fim { text-align:center; color:var(--cinza); margin:18px 0; font-size:15px; }
 </style>
 </head>
@@ -96,7 +97,16 @@ function ler(t) {
 function bolha(quem, t, extra) {
   const d = document.createElement("div");
   d.className = "msg " + quem + (extra ? " " + extra : "");
-  d.textContent = t;
+  // o link do teste do jogo vira um botão
+  const partes = String(t).split(/(https:\/\/jogo\.meuguiaoutdoor\.com\.br\/\?t=[A-Z0-9]{6})/);
+  partes.forEach((p, i) => {
+    if (i % 2) {
+      const a = document.createElement("a");
+      a.href = p; a.target = "_blank"; a.rel = "noopener"; a.className = "link-jogo";
+      a.textContent = "🎮 Abrir o jogo no parque";
+      d.appendChild(a);
+    } else if (p) d.appendChild(document.createTextNode(p));
+  });
   chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
   return d;
